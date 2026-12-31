@@ -1,0 +1,65 @@
+## @file
+#  Tb522fu boot manager hooks: Visor from a real ESP, otherwise Android.
+#
+#  SPDX-License-Identifier: BSD-2-Clause
+##
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = Tb522fuDeviceBootManagerLib
+  FILE_GUID                      = 8E3B2D41-7C59-4F1A-B6E2-3D9A5C8F1B07
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = DeviceBootManagerLib|DXE_DRIVER
+
+[Sources]
+  DeviceBootManager.c
+  Tb522fu.h
+  Tb522fuDtb.c
+  Tb522fuFastboot.c
+  Tb522fuReset.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  MsCorePkg/MsCorePkg.dec
+  ShellPkg/ShellPkg.dec
+  QcomPkg/QcomPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  ArmSmcLib
+  ArmLib
+  PeCoffGetEntryPointLib
+  CacheMaintenanceLib
+  DebugLib
+  DxeServicesLib
+  DevicePathLib
+  MemoryAllocationLib
+  UefiBootManagerLib
+  UefiBootServicesTableLib
+  UefiLib
+  UefiRuntimeServicesTableLib
+  RfsProtectionLib
+
+[Guids]
+  gUsbControllerInitGuid
+  gSdCardInitGuid
+  gUefiShellFileGuid
+  gEfiPartTypeSystemPartGuid
+  gFdtTableGuid
+  gEfiFileInfoGuid
+  gEfiEventExitBootServicesGuid
+
+[Protocols]
+  gEfiPartitionInfoProtocolGuid
+  gEfiLoadedImageProtocolGuid
+  gEfiGraphicsOutputProtocolGuid
+  gEfiSimpleFileSystemProtocolGuid
+  gEfiBlockIoProtocolGuid
+  gEfiResetNotificationProtocolGuid
+  gEfiUsbDeviceProtocolGuid
+  gEfiDevicePathProtocolGuid
+  gEfiTimerArchProtocolGuid
+  gHardwareInterruptProtocolGuid

@@ -34,6 +34,23 @@ STATIC UINTN YPos = 0;
 //
 STATIC CONST CHAR8 *ComboMessage = "[Volume Up] Boot Manager";
 
+STATIC
+VOID
+BootManagerMark (
+  IN UINTN   Index,
+  IN UINT32  Color
+  )
+{
+  volatile UINT32  *Fb = (volatile UINT32 *)0xFC800000UL;
+  UINTN            X   = 64 + Index * 200;
+
+  for (UINTN y = 800; y < 800 + 96; y++) {
+    for (UINTN x = X; x < X + 96; x++) {
+      Fb[y * 3840 + x] = Color;
+    }
+  }
+}
+
 VOID
 EFIAPI
 PlatformBootManagerBeforeConsole ()
@@ -101,14 +118,17 @@ PlatformBootManagerAfterConsole ()
   EFI_STATUS                    Status      = EFI_SUCCESS;
   EFI_GRAPHICS_OUTPUT_PROTOCOL *GopProtocol = NULL;
 
+  BootManagerMark (0, 0x00FFFFFF);
   // Post Setup GOP
   PostGopSetup (&GopProtocol);
+  BootManagerMark (1, 0x0000FF00);
 
   // Display Boot Logo
   Status = DisplayBootGraphic (BG_SYSTEM_LOGO);
   if (EFI_ERROR (Status)) {
     DEBUG ((EFI_D_ERROR, "%a: Failed to Display Boot Logo! Status = %r\n", __FUNCTION__, Status));
   }
+  BootManagerMark (2, 0x00FFFF00);
 
   // Register Key Callback
   Status = RegisterKeyCallback ((EFI_DEVICE_PATH_PROTOCOL *)&KeypadDevicePath);
@@ -121,9 +141,11 @@ PlatformBootManagerAfterConsole ()
     XPos = (ScreenWidth - AsciiStrLen (ComboMessage) * EFI_GLYPH_WIDTH) / 2;
     YPos = ScreenHeight * 48 / 50;
   }
+  BootManagerMark (3, 0x0000FFFF);
 
   // Execute Secondary After Console
   DeviceBootManagerAfterConsole ();
+  BootManagerMark (4, 0x0000FF00);
 }
 
 VOID

@@ -1,0 +1,12 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = UsbMouseHidDxe
+  FILE_GUID                      = 7E45AA7D-05B5-4C25-B623-7E3EE049DEBB
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+[Binaries.AARCH64]
+  PE32|UsbMouseHidDxe.efi|*
+
+[Depex]
+  TRUE

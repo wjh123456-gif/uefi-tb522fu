@@ -1,0 +1,13 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = DtPlatformDxe
+  FILE_GUID                      = FC097B3C-2EBD-4A75-A3DA-121DCAB365CC
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+[Binaries.AARCH64]
+  DXE_DEPEX|DtPlatformDxe.depex|*
+  PE32|DtPlatformDxe.efi|*
+
+[Depex]
+  TRUE

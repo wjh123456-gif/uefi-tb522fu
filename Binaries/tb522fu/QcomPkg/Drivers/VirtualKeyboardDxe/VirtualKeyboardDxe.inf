@@ -1,0 +1,13 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = VirtualKeyboardDxe
+  FILE_GUID                      = 88079B18-B42B-44AA-A6F2-B83911075E89
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+[Binaries.AARCH64]
+  DXE_DEPEX|VirtualKeyboardDxe.depex|*
+  PE32|VirtualKeyboardDxe.efi|*
+
+[Depex]
+  TRUE

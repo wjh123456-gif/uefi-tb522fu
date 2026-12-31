@@ -88,14 +88,33 @@ InitializeMemory (VOID)
   return EFI_SUCCESS;
 }
 
+
+STATIC
+VOID
+SecMark (
+  UINTN   Index,
+  UINT32  Color
+  )
+{
+  volatile UINT32 *Fb = (volatile UINT32 *)0xFC800000UL;
+  UINTN X = 64 + Index * 256;
+  for (UINTN y = 64; y < 64 + 192; y++) {
+    for (UINTN x = X; x < X + 192; x++) {
+      Fb[y * 3840 + x] = Color;
+    }
+  }
+}
+
 STATIC
 VOID
 SecMain (VOID)
 {
   EFI_STATUS Status;
 
+  SecMark (0, 0x00FF0000);
   // Do Platform Specific Initialization
   PlatformInitialize ();
+  SecMark (1, 0x0000FF00);
 
 #ifndef MDEPKG_NDEBUG
   // Initialize Serial Port
@@ -112,8 +131,10 @@ SecMain (VOID)
   SaveAndSetDebugTimerInterrupt (TRUE);
 #endif
 
+  SecMark (2, 0x000000FF);
   // Initialize Memory
   Status = InitializeMemory ();
+  SecMark (3, 0x00FFFF00);
   if (EFI_ERROR (Status)) {
     return;
   }
@@ -124,24 +145,31 @@ SecMain (VOID)
   // Set the Boot Mode
   SetBootMode (BOOT_WITH_DEFAULT_SETTINGS);
 
+  SecMark (4, 0x00FF00FF);
   // Initialize Platform HOBs
   Status = PlatformPeim ();
+  SecMark (5, 0x0000FFFF);
   if (EFI_ERROR (Status)) {
     return;
   }
 
   // Run Library Cconstructors
   ProcessLibraryConstructorList ();
+  SecMark (6, 0x00FF8000);
 
+  SecMark (7, 0x008000FF);
   // Decompress all FVs
   Status = DecompressFirstFv ();
+  SecMark (8, 0x00FFFFFF);
   if (EFI_ERROR (Status)) {
     DEBUG ((EFI_D_ERROR, "Failed to Decompress FV! Status = %r\n", Status));
     return;
   }
 
+  SecMark (9, 0x00808080);
   // Load DXE Core
   Status = LoadDxeCoreFromFv (NULL, 0);
+  SecMark (10, 0x00AA5500);
   if (EFI_ERROR (Status)) {
     DEBUG ((EFI_D_ERROR, "Failed to Load DXE Core! Status = %r\n", Status));
   }

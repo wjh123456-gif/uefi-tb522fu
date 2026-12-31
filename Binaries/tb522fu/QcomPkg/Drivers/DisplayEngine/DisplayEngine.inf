@@ -1,0 +1,13 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = DisplayEngine
+  FILE_GUID                      = C09E4CE4-AE29-4340-B941-078871BD89D1
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+[Binaries.AARCH64]
+  DXE_DEPEX|DisplayEngine.depex|*
+  PE32|DisplayEngine.efi|*
+
+[Depex]
+  TRUE

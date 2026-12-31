@@ -1,0 +1,13 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = RamPartitionDxe
+  FILE_GUID                      = 26E06C9C-53D0-0136-5D54-64F38DE2FB59
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+[Binaries.AARCH64]
+  DXE_DEPEX|RamPartitionDxe.depex|*
+  PE32|RamPartitionDxe.efi|*
+
+[Depex]
+  TRUE

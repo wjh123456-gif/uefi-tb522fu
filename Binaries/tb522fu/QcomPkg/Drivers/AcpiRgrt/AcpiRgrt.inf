@@ -1,0 +1,13 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = AcpiRgrt
+  FILE_GUID                      = D118A4C4-DEB6-4B7A-B3EB-E071148C1C6C
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+[Binaries.AARCH64]
+  DXE_DEPEX|AcpiRgrt.depex|*
+  PE32|AcpiRgrt.efi|*
+
+[Depex]
+  TRUE

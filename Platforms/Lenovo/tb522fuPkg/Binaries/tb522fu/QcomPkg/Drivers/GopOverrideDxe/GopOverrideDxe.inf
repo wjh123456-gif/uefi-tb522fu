@@ -1,0 +1,13 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = GopOverrideDxe
+  FILE_GUID                      = 27D4595D-D3AA-4008-9B02-881B0AC25F09
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+[Binaries.AARCH64]
+  DXE_DEPEX|GopOverrideDxe.depex|*
+  PE32|GopOverrideDxe.efi|*
+
+[Depex]
+  TRUE

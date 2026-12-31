@@ -1,0 +1,13 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = AdvancedFileLogger
+  FILE_GUID                      = 06E49122-4EF4-45FE-9766-E2EAF2F9472F
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+[Binaries.AARCH64]
+  DXE_DEPEX|AdvancedFileLogger.depex|*
+  PE32|AdvancedFileLogger.efi|*
+
+[Depex]
+  TRUE

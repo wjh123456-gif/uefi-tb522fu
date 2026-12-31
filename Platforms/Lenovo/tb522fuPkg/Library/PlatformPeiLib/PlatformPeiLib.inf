@@ -1,0 +1,38 @@
+## @file
+#  TB522FU PlatformPeiLib: Silicium SEC + the QCOM HOBs the prebuilt QcomPkg
+#  DXE drivers expect (InfoBlk, Prodmode).
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = PlatformPeiLib
+  FILE_GUID                      = 5F0C6A1E-8B34-4C2D-9E77-3B1D0C6E7A11
+  MODULE_TYPE                    = SEC
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = PlatformPeiLib
+
+[Sources]
+  PlatformPei.c
+
+[Packages]
+  ArmPkg/ArmPkg.dec
+  MdePkg/MdePkg.dec
+  SiliciumPkg/SiliciumPkg.dec
+  QcomPkg/QcomPkg.dec
+
+[LibraryClasses]
+  PcdLib
+  DebugLib
+  HobLib
+  MemoryMapHelperLib
+
+[FixedPcd]
+  gArmTokenSpaceGuid.PcdFvBaseAddress
+  gArmTokenSpaceGuid.PcdFvSize
+
+[Guids]
+  gEfiInfoBlkHobGuid
+  gEfiProdmodeHobGuid
+  gEfiSchedulerInterfaceHobGuid
+  gEfiDtbExtensionHobGuid

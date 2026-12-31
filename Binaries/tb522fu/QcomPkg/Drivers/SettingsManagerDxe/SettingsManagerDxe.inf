@@ -1,0 +1,13 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = SettingsManagerDxe
+  FILE_GUID                      = 0CCF27CF-E68D-4279-96B0-8A4E1CDFF10C
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+[Binaries.AARCH64]
+  DXE_DEPEX|SettingsManagerDxe.depex|*
+  PE32|SettingsManagerDxe.efi|*
+
+[Depex]
+  TRUE

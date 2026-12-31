@@ -1,0 +1,13 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = MsWheaReportDxe
+  FILE_GUID                      = 995F045B-0265-46A4-8D21-001211A24A4F
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+[Binaries.AARCH64]
+  DXE_DEPEX|MsWheaReportDxe.depex|*
+  PE32|MsWheaReportDxe.efi|*
+
+[Depex]
+  TRUE

@@ -1,0 +1,13 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = EsrtFmpDxe
+  FILE_GUID                      = FF626DA9-17EE-4949-A8B8-B10FA0044E9F
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+[Binaries.AARCH64]
+  DXE_DEPEX|EsrtFmpDxe.depex|*
+  PE32|EsrtFmpDxe.efi|*
+
+[Depex]
+  TRUE

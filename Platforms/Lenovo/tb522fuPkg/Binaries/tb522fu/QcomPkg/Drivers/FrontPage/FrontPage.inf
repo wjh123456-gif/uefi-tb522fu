@@ -1,0 +1,12 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = FrontPage
+  FILE_GUID                      = 4042708A-0F2D-4823-AC60-0D77B3111889
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+[Binaries.AARCH64]
+  PE32|FrontPage.efi|*
+
+[Depex]
+  TRUE

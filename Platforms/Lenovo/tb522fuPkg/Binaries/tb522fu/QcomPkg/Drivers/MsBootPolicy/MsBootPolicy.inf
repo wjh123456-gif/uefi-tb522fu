@@ -1,0 +1,12 @@
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = MsBootPolicy
+  FILE_GUID                      = 50670071-478F-4BE7-AD13-8754F379C62F
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+[Binaries.AARCH64]
+  PE32|MsBootPolicy.efi|*
+
+[Depex]
+  TRUE
