@@ -562,7 +562,7 @@ DiagDraw (CONST CHAR16 *Text, UINTN Row)
 
 STATIC
 EFI_STATUS
-AllocateWindow (KERNEL *Kernel, UINT64 WindowSize, EFI_PHYSICAL_ADDRESS *Address)
+AllocateWindow (KERNEL *Kernel, UINT64 *WindowSizeInOut, EFI_PHYSICAL_ADDRESS *Address)
 {
   EFI_MEMORY_DESCRIPTOR *Map;
   EFI_MEMORY_DESCRIPTOR *Descriptor;
@@ -577,7 +577,12 @@ AllocateWindow (KERNEL *Kernel, UINT64 WindowSize, EFI_PHYSICAL_ADDRESS *Address
   UINT64                BestStart;
   UINT64                BestBytes;
   UINT64                RunBytes;
+  UINT64                WindowSize;
+  UINT64                Fit;
+  UINT64                FitBytes;
+  UINT64                FitStart;
 
+  WindowSize = *WindowSizeInOut;
   *Address = 0;
   Map = NULL;
   Capacity = 0;
@@ -597,6 +602,32 @@ AllocateWindow (KERNEL *Kernel, UINT64 WindowSize, EFI_PHYSICAL_ADDRESS *Address
     if ((Candidate < Descriptor->PhysicalStart) || (End < Candidate) || (End - Candidate < WindowSize)) { continue; }
     Status = gBS->AllocatePages (AllocateAddress, EfiLoaderCode, EFI_SIZE_TO_PAGES (WindowSize), &Candidate);
     if (!EFI_ERROR (Status)) { *Address = Candidate; break; }
+  }
+  // No run holds the request whole (the kernel's offset in its 2 MiB block, or
+  // UEFI's own pages at the top of DRAM): take the largest run's whole 2 MiB
+  // blocks when they reach the floor. XNU is told the size it got.
+  if (EFI_ERROR (Status) && (WindowSize > DARWIN_WINDOW_FLOOR)) {
+    FitBytes = 0;
+    FitStart = 0;
+    for (Offset = 0; Offset + Stride <= Size; Offset += Stride) {
+      Descriptor = (EFI_MEMORY_DESCRIPTOR *)((UINT8 *)Map + Offset);
+      if ((Descriptor->Type != EfiConventionalMemory) || (Descriptor->NumberOfPages == 0)) { continue; }
+      End = RunEnd (Map, Size, Stride, Descriptor->PhysicalStart,
+                    Descriptor->PhysicalStart + EFI_PAGES_TO_SIZE (Descriptor->NumberOfPages));
+      Candidate = ALIGN_VALUE (Descriptor->PhysicalStart, BLOCK_SIZE) + (Kernel->Base & (BLOCK_SIZE - 1));
+      if ((Candidate < Descriptor->PhysicalStart) || (End < Candidate)) { continue; }
+      Fit = DarwinWindowFit (WindowSize, End - Candidate);
+      if (Fit > FitBytes) { FitBytes = Fit; FitStart = Candidate; }
+    }
+    if (FitBytes != 0) {
+      Candidate = FitStart;
+      Status = gBS->AllocatePages (AllocateAddress, EfiLoaderCode, EFI_SIZE_TO_PAGES (FitBytes), &Candidate);
+      if (!EFI_ERROR (Status)) {
+        Print (L"DARWINBOOT: window 0x%lx requested, 0x%lx taken (largest run) at 0x%lx\n", WindowSize, FitBytes, Candidate);
+        *Address = Candidate;
+        *WindowSizeInOut = FitBytes;
+      }
+    }
   }
   if (EFI_ERROR (Status)) {
     CHAR16 Line[96];
@@ -1030,10 +1061,21 @@ Boot (
 
   (VOID)This;
   if ((Request == NULL) || (Request->Volume == NULL) || (Request->KernelPath == NULL)) { return EFI_INVALID_PARAMETER; }
-  if ((Request->KextCount != 0) || (Request->DeviceTree != NULL) || (Request->DeviceTreeSize != 0) ||
-      (DarwinCurrentEl () != 4)) {
-    Print (L"DARWINBOOT: unsupported inputs or exception level; firmware retained\n");
-    return EFI_UNSUPPORTED;
+  if (Request->KextCount != 0) {
+    Print (L"DARWINBOOT: kexts refused\n");
+    return EFI_INVALID_PARAMETER;
+  }
+  if (Request->DeviceTree != NULL) {
+    Print (L"DARWINBOOT: device tree refused\n");
+    return EFI_LOAD_ERROR;
+  }
+  if (Request->DeviceTreeSize != 0) {
+    Print (L"DARWINBOOT: device tree size refused\n");
+    return EFI_BAD_BUFFER_SIZE;
+  }
+  if (DarwinCurrentEl () != 4) {
+    Print (L"DARWINBOOT: exception level refused\n");
+    return EFI_SECURITY_VIOLATION;
   }
   if (!RamdiskLayout (Request->Ramdisk, Request->RamdiskSize, &RamdiskExpandedSize, &RamdiskPacked)) {
     Print (L"DARWINBOOT: ramdisk layout rejected, %lu bytes\n", (UINT64)Request->RamdiskSize);
@@ -1161,7 +1203,7 @@ Boot (
   if (EFI_ERROR (Status)) { goto Fail; }
   RamdiskBytes = ALIGN_VALUE (KeepPacked ? Request->RamdiskSize : RamdiskExpandedSize, SIZE_16KB);
   if (ExcludedOffset == MAX_UINTN) {
-    Status = AllocateWindow (&Kernel, WindowSize, &Address);
+    Status = AllocateWindow (&Kernel, &WindowSize, &Address);
     Allocated = WindowSize;
   } else {
     UINT64  ConfigWindowSize;

@@ -164,9 +164,9 @@
   SiliciumPkg/Drivers/KeypadDeviceDxe/KeypadDeviceDxe.inf
 
   #
-  # Console at half resolution with 2x2 pixels, so text is readable
+  # Linear BGRA GOP on the panel framebuffer (3840x2560); DarwinBoot needs it.
   #
-  tb522fuPkg/Drivers/ScaledFbDxe/ScaledFbDxe.inf
+  SiliciumPkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
 
   #
   # Android from Visor without a restart; copied to the ESP by make-esp.sh

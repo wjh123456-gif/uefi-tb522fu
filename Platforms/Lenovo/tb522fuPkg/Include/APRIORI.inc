@@ -203,7 +203,9 @@ APRIORI DXE {
   INF Binaries/tb522fu/QcomPkg/Drivers/DisplayEngine/DisplayEngine.inf
 !endif
 !else
-  INF tb522fuPkg/Drivers/ScaledFbDxe/ScaledFbDxe.inf
+  # Linear BGRA GOP on the panel framebuffer (3840x2560). DarwinBoot refuses a
+  # Blt-only GOP (ScaledFbDxe) with EFI_UNSUPPORTED in ReadBootVideo.
+  INF SiliciumPkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
 !endif
 
 !if $(USE_CUSTOM_DRIVER) == 1

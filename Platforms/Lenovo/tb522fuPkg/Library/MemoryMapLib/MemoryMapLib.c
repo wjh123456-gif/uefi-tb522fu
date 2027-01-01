@@ -48,6 +48,13 @@ STATIC EFI_MEMORY_REGION_DESCRIPTOR gMemoryDescriptor[] = {
   {"Tb522fu_Log", 0xD7F00000, 0x100000, AddMem, 0, 0x703C07, 0, WRITE_BACK_XN},
   {"Display_Reserved", 0xFC800000, 0x2B00000, AddMem, 5, 0x703C07, 0, WRITE_THROUGH_XN},
   {"UEFI_FD", 0xFF300000, 0x300000, AddMem, 0, 0x703C07, 4, WRITE_BACK},
+  // 12 GiB SKU high DDR (live DT /memory node, free ranges only). The 9 GiB
+  // hole-free window 0x8c0000000..0xb00000000 (0x240000000) is what DarwinBoot
+  // hands XNU; without these entries the UEFI map has no run for it.
+  {"DDR_HIGH0", 0x880000000, 0x2F8FE000, AddMem, 0, 0x703C07, 7, WRITE_BACK_XN},
+  {"DDR_HIGH1", 0x8B0000000, 0x7500000, AddMem, 0, 0x703C07, 7, WRITE_BACK_XN},
+  {"DDR_HIGH2", 0x8C0000000, 0xC0000000, AddMem, 0, 0x703C07, 7, WRITE_BACK_XN},
+  {"DDR_HIGH3", 0x980000000, 0x180000000, AddMem, 0, 0x703C07, 7, WRITE_BACK_XN},
 };
 VOID GetMemoryMap (OUT EFI_MEMORY_REGION_DESCRIPTOR **Map, OUT UINT8 *Count) {
   *Map = gMemoryDescriptor; *Count = ARRAY_SIZE (gMemoryDescriptor);

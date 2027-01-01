@@ -29,6 +29,7 @@
 [LibraryClasses]
   BaseLib
   BaseMemoryLib
+  HobLib
   ArmSmcLib
   ArmLib
   PeCoffGetEntryPointLib
@@ -58,6 +59,7 @@
   gEfiGraphicsOutputProtocolGuid
   gEfiSimpleFileSystemProtocolGuid
   gEfiBlockIoProtocolGuid
+  gEfiDiskIoProtocolGuid
   gEfiResetNotificationProtocolGuid
   gEfiUsbDeviceProtocolGuid
   gEfiDevicePathProtocolGuid

@@ -150,7 +150,7 @@
   INF Binaries/tb522fu/QcomPkg/Drivers/DisplayEngine/DisplayEngine.inf
 !endif
 !else
-  INF tb522fuPkg/Drivers/ScaledFbDxe/ScaledFbDxe.inf
+  INF SiliciumPkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
 !endif
 
 !if $(QCOM_DXE) == TRUE

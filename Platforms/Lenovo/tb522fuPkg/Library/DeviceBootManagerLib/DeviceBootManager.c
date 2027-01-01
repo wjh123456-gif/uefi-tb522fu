@@ -14,10 +14,14 @@
 #include <Library/UefiLib.h>
 #include <Library/ArmSmcLib.h>
 #include <Library/ArmLib.h>
+#include <Library/HobLib.h>
+#include <Pi/PiHob.h>
 #include <Protocol/Timer.h>
 #include <Protocol/HardwareInterrupt.h>
 #include <Protocol/LoadedImage.h>
 #include <Protocol/SimpleFileSystem.h>
+#include <Protocol/BlockIo.h>
+#include <Protocol/DiskIo.h>
 #include <Protocol/PartitionInfo.h>
 #include <Guid/Gpt.h>
 
@@ -175,6 +179,79 @@ DeviceBootManagerAfterConsole ()
   StartEspLoader ();
   for (UINTN y = 2112; y < 2112 + 96; y++) for (UINTN x = 664; x < 664 + 96; x++) Fb[y * 3840 + x] = 0x00FFFFFF;
 
+  {
+    UINT64  El;
+    __asm__ volatile ("mrs %0, CurrentEL" : "=r" (El));
+    Print (L"el=%lu\n", (UINT32)(El >> 2));
+  }
+  {
+    EFI_GUID  LoaderGuid = { 0x0f0a492e, 0x5a6a, 0x49f6, { 0xa1, 0xbf, 0x74, 0x3c, 0x87, 0xab, 0x1c, 0xfe } };
+    VOID      *P = NULL;
+    EFI_STATUS S = gBS->LocateProtocol (&LoaderGuid, NULL, &P);
+    Print (L"loader: %r ptr=%p\n", S, P);
+  }
+  {
+    EFI_GUID  EntryGuid = { 0xDAEE82E6, 0x8090, 0x4E72, { 0xBF, 0xB9, 0x78, 0xC1, 0x3C, 0xD4, 0xE3, 0x59 } };
+    EFI_HOB_GUID_TYPE  *Hob = GetFirstGuidHob (&EntryGuid);
+    if (Hob != NULL && GET_GUID_HOB_DATA_SIZE (Hob) >= sizeof (UINT64)) {
+      Print (L"entryarg=%lx\n", *(UINT64 *) GET_GUID_HOB_DATA (Hob));
+    } else {
+      Print (L"entryarg: no hob\n");
+    }
+  }
+  {
+    EFI_HANDLE  *Handles = NULL;
+    UINTN       Count = 0;
+    EFI_STATUS  S = gBS->LocateHandleBuffer (ByProtocol, &gEfiSimpleFileSystemProtocolGuid, NULL, &Count, &Handles);
+    Print (L"vol: %r count=%lu\n", S, Count);
+    if (!EFI_ERROR (S)) {
+      for (UINTN i = 0; i < Count; i++) {
+        EFI_SIMPLE_FILE_SYSTEM_PROTOCOL  *Fs;
+        EFI_FILE_PROTOCOL                *Root, *F;
+        if (EFI_ERROR (gBS->HandleProtocol (Handles[i], &gEfiSimpleFileSystemProtocolGuid, (VOID **)&Fs)) ||
+            EFI_ERROR (Fs->OpenVolume (Fs, &Root))) {
+          Print (L" vol%lu: open fail\n", i);
+          continue;
+        }
+        S = Root->Open (Root, &F, L"\\EFI\\UniXNU\\unixnu.toml", EFI_FILE_MODE_READ, 0);
+        Print (L" vol%lu: toml=%r\n", i, S);
+        if (!EFI_ERROR (S)) {
+          F->Close (F);
+        }
+        Root->Close (Root);
+      }
+      FreePool (Handles);
+    }
+  }
+  {
+    EFI_HANDLE  *H = NULL;
+    UINTN       C = 0;
+    if (!EFI_ERROR (gBS->LocateHandleBuffer (ByProtocol, &gEfiBlockIoProtocolGuid, NULL, &C, &H))) {
+      for (UINTN i = 0; i < C; i++) {
+        EFI_STATUS  S = gBS->ConnectController (H[i], NULL, NULL, TRUE);
+        Print (L" conn%lu=%r\n", i, S);
+      }
+      FreePool (H);
+    }
+  }
+  {
+    EFI_HANDLE  *H = NULL;
+    UINTN       C = 0;
+    EFI_STATUS  S = gBS->LocateHandleBuffer (ByProtocol, &gEfiBlockIoProtocolGuid, NULL, &C, &H);
+    Print (L"blk: %r count=%lu\n", S, C);
+    if (!EFI_ERROR (S)) {
+      for (UINTN i = 0; i < C; i++) {
+        VOID                   *P = NULL;
+        EFI_BLOCK_IO_PROTOCOL  *Bio = NULL;
+        EFI_STATUS  S1 = gBS->HandleProtocol (H[i], &gEfiDiskIoProtocolGuid, &P);
+        EFI_STATUS  S2 = gBS->HandleProtocol (H[i], &gEfiSimpleFileSystemProtocolGuid, &P);
+        gBS->HandleProtocol (H[i], &gEfiBlockIoProtocolGuid, (VOID **)&Bio);
+        Print (L" blk%lu: dio=%r fs=%r bs=%u last=%lu\n", i, S1, S2, Bio ? Bio->Media->BlockSize : 0, Bio ? Bio->Media->LastBlock : 0);
+      }
+      FreePool (H);
+    }
+  }
+  Print (L"diag done\n");
   StartFvApp (&mAndroidBootFileGuid, L"Android");
   Print (L"androidboot returned\n");
   for (UINTN y = 2112; y < 2112 + 96; y++) for (UINTN x = 864; x < 864 + 96; x++) Fb[y * 3840 + x] = 0x00FFFFFF;
